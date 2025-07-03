@@ -81,12 +81,12 @@ For instance, the request should be redirected to the venue with ID `MYVENUE`, a
 If `localhost` is set, REST API will be redirected to the `localhost:9010`.
 If the `venue` is set, the REST API request will be redirected to `MYVENUE:9010`.
 
-[NOTE]
-====
-If MYVENUE:9010 is unreachable or cannot be resolved into an IP address, the redirection will fail.
+*Note:*
 
-Ensure that the market simulator containers are running as services in Docker Compose and are connected to the same network. Additionally, their service names must match the venue ID.
-====
+If `MYVENUE:9010` is unreachable or cannot be resolved into an IP address, the redirection will fail.
+
+Ensure that the market simulator containers are running as services in Docker Compose and are connected to the same network.
+Additionally, their service names must match the venue ID.
 
 |`<checkApiVersion>`
 |N
