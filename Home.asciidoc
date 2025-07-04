@@ -1,3 +1,4 @@
 Welcome to QuantReplay, an open-source multi-asset market simulator.
 
-xref:Overview#[Overview]
+* https://github.com/Quod-Financial/quantreplay/wiki/Overview[Overview]
+* https://github.com/Quod-Financial/quantreplay/wiki/Configuring-QuantReplay[Configuring QuantReplay]
