@@ -1,0 +1,141 @@
+In README.md https://github.com/Quod-Financial/quantreplay#quickstart[Quickstart] there is a Docker Compose example.
+
+This page describes each service.
+
+== Database
+
+WARNING: QuantReplay supports only PostgreSQL.
+
+WARNING: To apply the database changes, restart QuantReplay. It reads the database only on start.
+
+To run QuantReplay, the running database must be already exists.
+
+The database must contain the following tables:
+
+* venue
+* listing
+* price_seed
+* market_phases
+* data_sources
+* column_mapping
+* setting
+
+Their content can be read and modified in two ways:
+
+. Send a REST API request to the QuantReplay. The complete list of supported REST API requests can be found in the https://quod-financial.github.io/quantreplay/RESTAPI/RESTAPI.html[REST API documentation]. It is preferred method.
+. Connect to the database directly. For instance, via `psql` command (https://www.postgresql.org/docs/current/app-psql.html).
+
+In the Docker Compose file, the database service defines three environment variable:
+
+* `POSTGRES_DB=simdb` -- database name.
+* `POSTGRES_USER=postgres` -- database superuser name.
+* `POSTGRES_PASSWORD=postgres` -- database superuser password.
+
+Additinaly, the QuantReplay database Docker image defines a nonsuper user `sim` and their password `sim`.
+
+In the following example, the database is accessed from the host using the port 15432.
+[,yaml]
+----
+   database:
+      image: ghcr.io/quod-financial/postgres_marketsim:v13.4-init
+      container_name: market-simulator-database
+      networks:
+         - market-simulator-net
+      ports:
+         - 15432:5432
+      environment:
+         - POSTGRES_DB=simdb
+         - POSTGRES_USER=postgres
+         - POSTGRES_PASSWORD=postgres
+      healthcheck:
+         test: [ "CMD-SHELL", "pg_isready --user=postgres --dbname=simdb" ]
+         retries: 2
+         interval: 5s
+         timeout: 10s
+----
+
+The example of connecting to the database using `psql` CLI tool:
+[,bash]
+----
+psql -h 127.0.0.1 -p 15432 -U sim -d simdb
+----
+
+=== Liquibase
+
+Liquibase creates the tables and fills them with the demonstration data.
+
+WARNING: Do not delete the tables `databasechangelog` and `databasechangeloglock`. Liquibase creates them, and they are crucial for its work.
+
+The QuantReplay Liquibase Docker image runs `liquibase update` command on the start of the container.
+The image contains a copy of `db` project directory, which stores Liquibase changelog files.
+
+To configure the container running, following environment variables can be used:
+
+* `SIMULATOR_DATABASE_HOST` -- the database host. By default, it is `"market-simulator-database"`.
+* `SIMULATOR_DATABASE_PORT` -- the database port. By default, `"5432"`.
+* `SIMULATOR_DATABASE_DBNAME` -- the database name. By default, `"simdb"`.
+* `SIMULATOR_DATABASE_APP_USER` -- the database user. By default, `"sim"`.
+* `SIMULATOR_DATABASE_APP_PASSWORD` -- the database user's password. By default, `"sim"`.
+* `SIMULATOR_LIQUIBASE_CONTEXT` -- defines the context which changesets to apply:
+** `"market-simulator,schema"` -- create tables.
+** `"market-simulator,schema,demo"` -- create tables and fills them with demonstration data. It is default value.
+* `CHANGELOG_FILE` -- the relevant path to the Liquibase changelog file. By default, `"root-changelog.yml"`.
+
+In the example, the environment variables are commented:
+[,yaml]
+----
+   liquibase:
+      image: ghcr.io/quod-financial/liquibase:develop
+      container_name: market-simulator-liquibase
+      networks:
+         - market-simulator-net
+      depends_on:
+         database:
+            condition: service_healthy
+    # environment:
+    #   - SIMULATOR_DATABASE_PORT=5432
+    #   - SIMULATOR_DATABASE_DBNAME=simdb
+    #   - SIMULATOR_DATABASE_APP_USER=sim
+    #   - SIMULATOR_DATABASE_APP_PASSWORD=sim
+    #   - SIMULATOR_LIQUIBASE_CONTEXT="market-simulator,schema,demo"
+----
+
+== QuantReplay instance
+
+WARNING: One instance processes only one venue. If it is needed to run several venues, the same number of correctly configured QuantReplay instances must be started.
+
+The name of the service must be same as the `venue_id` in the table `venue` of the database.
+It is critical in case when more than one instance is running as it is used to redirect REST API request from now instance to another one. 
+
+The QuantReplay requires a port mapping:
+
+* The port REST API request port is defined in the column `rest_port` of the database table `venue`. In the demonstration data, it is `9050`.
+* The port for FIX session is defined in the QuickFIX configuration file xref:Configuring-QuantReplay#[Document]. In the demonstration data, it is `9051`.
+
+There are environment variables that are used on the QuantReplay startup:
+
+* `PREFIX` -- the prefix in the log files name. By default, `QUOD`.
+* `INSTANCE_ID` -- the name of logging files. By default, it is `SIMULATOR`.
+* `LOG_DIR` -- the path to directory where the instance will write the log files. By default, in the Docker container, it is `/market-simulator/quod/data/log`.
+
+If `PREFIX=QUOD` and `INSTANCE_ID=SIMULATOR`, the log file name will be `QUODSIMULATOR.log`.
+
+[,yaml]
+----
+   XETRA:
+      image: ghcr.io/quod-financial/deploy_marketsim:develop
+      container_name: XETRA
+      networks:
+         - market-simulator-net
+      ports:
+         - "9050:9050" # Port to send REST API requests
+         - "9051:9051" # Port to send FIX messages
+      volumes:
+         - ./:/market-simulator/quod/data/
+      environment:
+         - INSTANCE_ID=SIMULATOR
+         - PREFIX=QUOD
+      depends_on:
+         liquibase:
+            condition: service_completed_successfully
+----
