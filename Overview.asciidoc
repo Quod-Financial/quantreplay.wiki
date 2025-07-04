@@ -8,7 +8,7 @@ WARNING: QuantReplay supports only PostgreSQL.
 
 WARNING: To apply the database changes, restart QuantReplay. It reads the database only on start.
 
-To run QuantReplay, the running database must be already exists.
+To run QuantReplay, the database must already be running.
 
 The database must contain the following tables:
 
@@ -22,18 +22,18 @@ The database must contain the following tables:
 
 Their content can be read and modified in two ways:
 
-. Send a REST API request to the QuantReplay. The complete list of supported REST API requests can be found in the https://quod-financial.github.io/quantreplay/RESTAPI/RESTAPI.html[REST API documentation]. It is preferred method.
-. Connect to the database directly. For instance, via `psql` command (https://www.postgresql.org/docs/current/app-psql.html).
+. Send a REST API request to the QuantReplay. The complete list of supported REST API requests can be found in the https://quod-financial.github.io/quantreplay/RESTAPI/RESTAPI.html[REST API documentation]. It is the preferred method.
+. Connect to the database directly. For instance, via the `psql` command (https://www.postgresql.org/docs/current/app-psql.html).
 
-In the Docker Compose file, the database service defines three environment variable:
+In the Docker Compose file, the database service defines three environment variables:
 
 * `POSTGRES_DB=simdb` -- database name.
 * `POSTGRES_USER=postgres` -- database superuser name.
 * `POSTGRES_PASSWORD=postgres` -- database superuser password.
 
-Additinaly, the QuantReplay database Docker image defines a nonsuper user `sim` and their password `sim`.
+Additionally, the QuantReplay database Docker image defines a non-superuser `sim` and its password `sim`.
 
-In the following example, the database is accessed from the host using the port 15432.
+In the following example, the database is accessed from the host using port `15432`.
 [,yaml]
 ----
    database:
@@ -54,7 +54,7 @@ In the following example, the database is accessed from the host using the port 
          timeout: 10s
 ----
 
-The example of connecting to the database using `psql` CLI tool:
+The example of connecting to the database using the `psql` CLI tool:
 [,bash]
 ----
 psql -h 127.0.0.1 -p 15432 -U sim -d simdb
@@ -66,10 +66,10 @@ Liquibase creates the tables and fills them with the demonstration data.
 
 WARNING: Do not delete the tables `databasechangelog` and `databasechangeloglock`. Liquibase creates them, and they are crucial for its work.
 
-The QuantReplay Liquibase Docker image runs `liquibase update` command on the start of the container.
-The image contains a copy of `db` project directory, which stores Liquibase changelog files.
+The QuantReplay Liquibase Docker image runs the `liquibase update` command on the start of the container.
+The image contains a copy of the `db` project directory, which stores Liquibase changelog files.
 
-To configure the container running, following environment variables can be used:
+To configure the container running, the following environment variables can be used:
 
 * `SIMULATOR_DATABASE_HOST` -- the database host. By default, it is `"market-simulator-database"`.
 * `SIMULATOR_DATABASE_PORT` -- the database port. By default, `"5432"`.
@@ -77,8 +77,8 @@ To configure the container running, following environment variables can be used:
 * `SIMULATOR_DATABASE_APP_USER` -- the database user. By default, `"sim"`.
 * `SIMULATOR_DATABASE_APP_PASSWORD` -- the database user's password. By default, `"sim"`.
 * `SIMULATOR_LIQUIBASE_CONTEXT` -- defines the context which changesets to apply:
-** `"market-simulator,schema"` -- create tables.
-** `"market-simulator,schema,demo"` -- create tables and fills them with demonstration data. It is default value.
+** `"market-simulator,schema"` -- creates tables.
+** `"market-simulator,schema,demo"` -- creates tables and fills them with demonstration data. It is the default value.
 * `CHANGELOG_FILE` -- the relevant path to the Liquibase changelog file. By default, `"root-changelog.yml"`.
 
 In the example, the environment variables are commented:
@@ -104,19 +104,19 @@ In the example, the environment variables are commented:
 
 WARNING: One instance processes only one venue. If it is needed to run several venues, the same number of correctly configured QuantReplay instances must be started.
 
-The name of the service must be same as the `venue_id` in the table `venue` of the database.
-It is critical in case when more than one instance is running as it is used to redirect REST API request from now instance to another one. 
+The name of the service must be the same as the `venue_id` in the table `venue` of the database.
+It is critical in cases when more than one instance is running, as it is used to redirect REST API requests from one instance to another. 
 
 The QuantReplay requires a port mapping:
 
 * The port REST API request port is defined in the column `rest_port` of the database table `venue`. In the demonstration data, it is `9050`.
-* The port for FIX session is defined in the QuickFIX configuration file xref:Configuring-QuantReplay#[Document]. In the demonstration data, it is `9051`.
+* The port for FIX session is defined in the QuickFIX configuration file as `SocketAcceptPort` (https://github.com/Quod-Financial/quantreplay/wiki/Configuring-QuantReplay#quickfix-configuration[QuickFIX configuration]). In the demonstration data, it is `9051`.
 
 There are environment variables that are used on the QuantReplay startup:
 
-* `PREFIX` -- the prefix in the log files name. By default, `QUOD`.
+* `PREFIX` -- the prefix in the log file's names. By default, `QUOD`.
 * `INSTANCE_ID` -- the name of logging files. By default, it is `SIMULATOR`.
-* `LOG_DIR` -- the path to directory where the instance will write the log files. By default, in the Docker container, it is `/market-simulator/quod/data/log`.
+* `LOG_DIR` -- the directory path where the instance will write the log files. By default, in the Docker container, it is `/market-simulator/quod/data/log`.
 
 If `PREFIX=QUOD` and `INSTANCE_ID=SIMULATOR`, the log file name will be `QUODSIMULATOR.log`.
 
