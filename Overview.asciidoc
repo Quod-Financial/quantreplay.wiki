@@ -120,6 +120,7 @@ There are environment variables that are used on the QuantReplay startup:
 
 If `PREFIX=QUOD` and `INSTANCE_ID=SIMULATOR`, the log file name will be `QUODSIMULATOR.log`.
 
+The example of a QuantReplay instance service definition:
 [,yaml]
 ----
    XETRA:
