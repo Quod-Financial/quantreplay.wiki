@@ -25,7 +25,9 @@ Their content can be read and modified in two ways:
 . Send a REST API request to the QuantReplay. The complete list of supported REST API requests can be found in the https://quod-financial.github.io/quantreplay/RESTAPI/RESTAPI.html[REST API documentation]. It is the preferred method.
 . Connect to the database directly. For instance, via the `psql` command (https://www.postgresql.org/docs/current/app-psql.html).
 
-In the Docker Compose file, the database service defines three environment variables:
+In the Docker Compose file, the database service is based on https://hub.docker.com/_/postgres/[PostreSQL Docker image `postgres:13.4`].
+
+The service defines three environment variables:
 
 * `POSTGRES_DB=simdb` -- database name.
 * `POSTGRES_USER=postgres` -- database superuser name.
@@ -33,25 +35,29 @@ In the Docker Compose file, the database service defines three environment varia
 
 Additionally, the QuantReplay database Docker image defines a non-superuser `sim` and its password `sim`.
 
-In the following example, the database is accessed from the host using port `15432`.
+If the database files need to be stored on the host to ensure they persist even after the container is removed, a volume binding can be set to the container’s path `/var/lib/postgresql/data`.
+
+In the following example, the database is accessed from the host using port `15432` and binds the database files directory to the host's folder `database_files`:
 [,yaml]
 ----
-   database:
-      image: ghcr.io/quod-financial/postgres_marketsim:v13.4-init
-      container_name: market-simulator-database
-      networks:
-         - market-simulator-net
-      ports:
-         - 15432:5432
-      environment:
-         - POSTGRES_DB=simdb
-         - POSTGRES_USER=postgres
-         - POSTGRES_PASSWORD=postgres
-      healthcheck:
-         test: [ "CMD-SHELL", "pg_isready --user=postgres --dbname=simdb" ]
-         retries: 2
-         interval: 5s
-         timeout: 10s
+  database:
+    image: ghcr.io/quod-financial/postgres_marketsim:v13.4-init
+    container_name: market-simulator-database
+    networks:
+      - market-simulator-net
+    ports:
+      - 15432:5432
+    volumes:
+      - ./database_files:/var/lib/postgresql/data
+    environment:
+      - POSTGRES_DB=simdb
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready --user=postgres --dbname=simdb" ]
+      retries: 2
+      interval: 5s
+      timeout: 10s
 ----
 
 The example of connecting to the database using the `psql` CLI tool:
@@ -84,14 +90,14 @@ To configure the container running, the following environment variables can be u
 In the example, the environment variables are commented:
 [,yaml]
 ----
-   liquibase:
-      image: ghcr.io/quod-financial/liquibase:develop
-      container_name: market-simulator-liquibase
-      networks:
-         - market-simulator-net
-      depends_on:
-         database:
-            condition: service_healthy
+  liquibase:
+    image: ghcr.io/quod-financial/liquibase:develop
+    container_name: market-simulator-liquibase
+    networks:
+      - market-simulator-net
+    depends_on:
+      database:
+        condition: service_healthy
     # environment:
     #   - SIMULATOR_DATABASE_PORT=5432
     #   - SIMULATOR_DATABASE_DBNAME=simdb
@@ -123,20 +129,20 @@ If `PREFIX=QUOD` and `INSTANCE_ID=SIMULATOR`, the log file name will be `QUODSIM
 The example of a QuantReplay instance service definition:
 [,yaml]
 ----
-   XETRA:
-      image: ghcr.io/quod-financial/deploy_marketsim:develop
-      container_name: XETRA
-      networks:
-         - market-simulator-net
-      ports:
-         - "9050:9050" # Port to send REST API requests
-         - "9051:9051" # Port to send FIX messages
-      volumes:
-         - ./:/market-simulator/quod/data/
-      environment:
-         - INSTANCE_ID=SIMULATOR
-         - PREFIX=QUOD
-      depends_on:
-         liquibase:
-            condition: service_completed_successfully
+  XETRA:
+    image: ghcr.io/quod-financial/deploy_marketsim:develop
+    container_name: XETRA
+    networks:
+      - market-simulator-net
+    ports:
+      - "9050:9050" # Port to send REST API requests
+      - "9051:9051" # Port to send FIX messages
+    volumes:
+      - ./:/market-simulator/quod/data/
+    environment:
+      - INSTANCE_ID=SIMULATOR
+      - PREFIX=QUOD
+    depends_on:
+      liquibase:
+        condition: service_completed_successfully
 ----
