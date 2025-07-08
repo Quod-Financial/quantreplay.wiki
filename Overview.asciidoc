@@ -35,7 +35,7 @@ The service defines three environment variables:
 
 Additionally, the QuantReplay database Docker image defines a non-superuser `sim` and its password `sim`.
 
-If the database files need to be stored on the host to ensure they persist even after the container is removed, a volume binding can be set to the container’s path `/var/lib/postgresql/data`.
+If the database files need to be stored on the host to ensure they persist even after the container is removed, a volume binding can be set to the container's path `/var/lib/postgresql/data`.
 
 In the following example, the database is accessed from the host using port `15432` and binds the database files directory to the host's folder `database_files`:
 [,yaml]
@@ -116,7 +116,7 @@ It is critical in cases when more than one instance is running, as it is used to
 The QuantReplay requires a port mapping:
 
 * The port REST API request port is defined in the column `rest_port` of the database table `venue`. In the demonstration data, it is `9050`.
-* The port for FIX session is defined in the QuickFIX configuration file as `SocketAcceptPort` (https://github.com/Quod-Financial/quantreplay/wiki/Configuring-QuantReplay#quickfix-configuration[QuickFIX configuration]). In the demonstration data, it is `9051`.
+* The port for FIX session is defined in the QuickFIX configuration file as `SocketAcceptPort` (https://github.com/Quod-Financial/quantreplay/wiki/Configuring-QuantReplay#quickfix-configuration[QuickFIX configuration]). If there are several sessions with different ports, list them all in the docker-compose.yml file. In the demonstration data, it is `9051`.
 
 There are environment variables that are used on the QuantReplay startup:
 
