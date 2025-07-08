@@ -7,7 +7,7 @@ When starting Docker Compose for the first time, the Docker container automatica
 
 If files are already present, they are not changed.
 
-The path to the QuantReply XML file configuration is passed to the binary as the `-f` option.
+The path to the QuantReply XML file configuration is passed to the binary as the `-f` https://github.com/Quod-Financial/quantreplay/wiki/Command-line-options[command line option].
 
 == QuantReplay instance configuration
 
