@@ -126,6 +126,8 @@ There are environment variables that are used on the QuantReplay startup:
 
 If `PREFIX=QUOD` and `INSTANCE_ID=SIMULATOR`, the log file name will be `QUODSIMULATOR.log`.
 
+The path to the QuantReplay configuration file inside the Docker container is set to `/market-simulator/quod/data/cfg/market_simulator.xml`. Bind the non-default configuration file to this path if necessary.
+
 The example of a QuantReplay instance service definition:
 [,yaml]
 ----
@@ -139,6 +141,7 @@ The example of a QuantReplay instance service definition:
       - "9051:9051" # Port to send FIX messages
     volumes:
       - ./:/market-simulator/quod/data/
+      # - ./cfg/not_default_configuration.xml:/market-simulator/quod/data/cfg/market_simulator.xml # binding not default QuantReplay configuration file
     environment:
       - INSTANCE_ID=XETRA
       - PREFIX=QUOD
