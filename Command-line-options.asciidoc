@@ -1,0 +1,26 @@
+The QuantReplay supports the following command line options:
+
+[%header,cols=2*]
+|===
+|Option
+|Description
+
+|`--help`
+.2+|Print help message and exit.
+
+|`-h`
+
+|`--version`
+.2+|Print version and exit.
+
+|`-v`
+
+|`--pf`
+|Specify instance prefix (required). I.e. `"QUOD"`.
+
+|`--id`
+|Specify instance identifier (required). I.e. `"XETRA"`.
+
+|`-f`
+|Specify the path to the XML https://github.com/Quod-Financial/quantreplay/wiki/Configuring-QuantReplay#quantreplay-instance-configuration[configuration file] (required). I.e. `/market-simulator/quod/data/cfg/market_simulator.xml`.
+|===
