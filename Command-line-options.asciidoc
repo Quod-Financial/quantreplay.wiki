@@ -1,4 +1,4 @@
-The QuantReplay supports the following command line options:
+QuantReplay supports the following command line options:
 
 [%header,cols='1,2']
 |===
