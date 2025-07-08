@@ -1,6 +1,6 @@
 The QuantReplay supports the following command line options:
 
-[%header,cols=2*]
+[%header,cols='1,2']
 |===
 |Option
 |Description
@@ -16,11 +16,17 @@ The QuantReplay supports the following command line options:
 |`-v`
 
 |`--pf`
-|Specify instance prefix (required). I.e. `"QUOD"`.
+|Specify instance prefix (required).
+
+I.e. `"QUOD"`.
 
 |`--id`
-|Specify instance identifier (required). I.e. `"XETRA"`.
+|Specify instance identifier (required).
+
+I.e. `"XETRA"`.
 
 |`-f`
-|Specify the path to the XML https://github.com/Quod-Financial/quantreplay/wiki/Configuring-QuantReplay#quantreplay-instance-configuration[configuration file] (required). I.e. `/market-simulator/quod/data/cfg/market_simulator.xml`.
+|Specify the path to the XML https://github.com/Quod-Financial/quantreplay/wiki/Configuring-QuantReplay#quantreplay-instance-configuration[configuration file] (required).
+
+I.e. `/market-simulator/quod/data/cfg/market_simulator.xml`.
 |===
