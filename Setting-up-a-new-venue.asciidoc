@@ -21,12 +21,14 @@ Let the new venue be "LSE" and the listing be "AAPL".
 .. For market data sessions, the FIX Symbol (tag 55) has to match the `symbol` value.
 . If a random order generation is required for a listing, add the price seeds to the database by https://quod-financial.github.io/quantreplay/RESTAPI/RESTAPI.html#adminsets-priceseeds-add[POST /api/priceseeds].
 
+https://quod-financial.github.io/quantreplay/RESTAPI/RESTAPI.html[REST API documentation]
+
 == Configuring the QuantReplay instance
 
-. Make a copy of the existing QuantReplay and QuickFIX configuration files.
+. Make a copy of the existing QuantReplay and QuickFIX configuration files. Store them in the same `cfg` directory. For instance, `lse_simulator.xml` and `configLSE.txt`.
 . In the QuantReplay configuration file:
 .. change the value of `<mktsimulator><venue>` to the new venue `id`. I.e. "LSE".
-.. change the value of `<mktsimulator><config>` to the path of new QuickFIX configuration file.
+.. change the value of `<mktsimulator><config>` to the path of new QuickFIX configuration file. I.e. a full path to `configLSE.txt`.
 . In the QuickFIX configuration file, define a session or edit the existing one. The following parameters must be set:
 .. `SocketAcceptPort`
 .. `SenderCompID`
@@ -55,10 +57,26 @@ To add a new QuantReplay instance to the Docker Compose, define it as a service 
       - "9054:9054" # Port to send FIX messages in the second session
     volumes:
       - ./:/market-simulator/quod/data/
+      - ./cfg/lse_simulator.xml:/market-simulator/quod/data/cfg/market_simulator.xml
     environment:
       - INSTANCE_ID=LSE
       - PREFIX=QUOD
     depends_on:
       liquibase:
         condition: service_completed_successfully
+----
+
+https://github.com/Quod-Financial/quantreplay/wiki/Overview#quantreplay-instance[More information about QuantReplay Docker image].
+
+And then restart Docker Compose.
+
+To check the status of running simulators, send the REST API request:
+[,bash]
+----
+curl -X GET "http://localhost:9050/api/venuestatus"
+----
+
+[,powershell]
+----
+Invoke-RestMethod -Uri "http://localhost:9050/api/venues" -Method GET | ConvertTo-Json -Depth 100
 ----
