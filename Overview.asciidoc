@@ -120,8 +120,8 @@ The QuantReplay requires a port mapping:
 
 There are environment variables that are used on the QuantReplay startup:
 
-* `PREFIX` -- the prefix in the log file's names. By default, `QUOD`.
-* `INSTANCE_ID` -- the name of logging files. By default, it is `SIMULATOR`.
+* `PREFIX` -- the prefix in the log file's names. By default, `QUOD`. It is passed as `--pf` https://github.com/Quod-Financial/quantreplay/wiki/Command-line-options[command line option].
+* `INSTANCE_ID` -- the name of logging files. By default, it is `SIMULATOR`. It is passed as `--id` https://github.com/Quod-Financial/quantreplay/wiki/Command-line-options[command line option].
 * `LOG_DIR` -- the directory path where the instance will write the log files. By default, in the Docker container, it is `/market-simulator/quod/data/log`.
 
 If `PREFIX=QUOD` and `INSTANCE_ID=SIMULATOR`, the log file name will be `QUODSIMULATOR.log`.
