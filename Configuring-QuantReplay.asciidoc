@@ -1,8 +1,8 @@
 To run QuantReplay, it requires several configuration files.
 When starting Docker Compose for the first time, the Docker container automatically creates the necessary files in the `cfg` directory:
 
-* market_simulator.xml - main configuration file for QuantReplay;
-* configSim.txt - QuickFIX configuration file https://quickfixengine.org/c/documentation/#item-configuration-1[QuickFIX documentation];
+* market_simulator.xml -- main configuration file for QuantReplay;
+* configSim.txt -- QuickFIX configuration file https://quickfixengine.org/c/documentation/#item-configuration-1[QuickFIX documentation];
 * the directory with QuickFIX AppDataDictionary and TransportDataDictionary files of FIX 5.0 SP2 version.
 
 If files are already present, they are not changed.
@@ -74,8 +74,8 @@ This setting is crucial for running QuantReplay instances on different hosts, i.
 
 Possible values:
 
-* `localhost` - use localhost hostname - the default value.
-* `venue` - use `venue_id` as hostname.
+* `localhost` -- use localhost hostname -- the default value.
+* `venue` -- use `venue_id` as hostname.
 
 For instance, the request should be redirected to the venue with ID `MYVENUE`, and its REST port is `9010`.
 If `localhost` is set, REST API will be redirected to the `localhost:9010`.
@@ -98,8 +98,9 @@ If they are not equal, the simulator will respond with status code 412, "Precond
 If the header is not present, the simulator will not check the version.
 
 Possible values:
-* `true` - turn on the check - the default value.
-* `false` - turn off the check.
+
+* `true` -- turn on the check -- the default value.
+* `false` -- turn off the check.
 |===
 
 An example of the XML configuration file:
@@ -164,18 +165,18 @@ You need to define common settings and then define each FIX session separately.
 
 Common settings are inherited by each FIX session. Here you need to define:
 
-* `ConnectionType=acceptor` - QuantReplay is always setting up a FIX acceptor, you can not configure it to set up an initiator;
-* `SocketAcceptPort={your-port-number}` - specifies which port has to be for listening for incoming FIX connections;
-* `AppDataDictionary={full-path-to-dict-file}` - specifies a full path to the FIX application spec file (you can find it in - `cfg/default/FIX50SP2_marketsimulator.xml`);
-* `TransportDataDictionary={full-path-to-dict-file}` - specifies a full path to the FIX application spec file (you can find it in - `cfg/default/FIXT11_marketsimulator.xml`);
+* `ConnectionType=acceptor` -- QuantReplay is always setting up a FIX acceptor, you can not configure it to set up an initiator;
+* `SocketAcceptPort={your-port-number}` -- specifies which port has to be used for listening for incoming FIX connections;
+* `AppDataDictionary={full-path-to-dict-file}` -- specifies a full path to the FIX application spec file (it can be found in `cfg/default/FIX50SP2_marketsimulator.xml`);
+* `TransportDataDictionary={full-path-to-dict-file}` -- specifies a full path to the FIX application spec file (it can be found in `cfg/default/FIXT11_marketsimulator.xml`);
 
 The optional settings that are nice to have:
 
-* `MillisecondsInTimeStamp={boolean}` - Only available for FIX.4.2 and greater. `TimestampPrecision` overrides the setting. The default value is `Y`.
-** If set to `Y`, the timestamp precision is 3 - milliseconds are included in timestamp.
-** If set to `N`, the timestamp precision is 0 - seconds.
-There is a bug in QuickFIX library version 1.15.1 - if set to `N`, the timestamp precision is `3`: https://github.com/quickfix/quickfix/issues/615. It was fixed but the new version of QuickFIX was not released.
-* `TimestampPrecision={integer}` - sets the fractional part of all outgoing timestamp FIX fields. Allowable values are `0` to `9`.
+* `MillisecondsInTimeStamp={boolean}` -- Only available for FIX.4.2 and greater. `TimestampPrecision` overrides the setting. The default value is `Y`.
+** If set to `Y`, the timestamp precision is 3 -- milliseconds are included in the timestamp.
+** If set to `N`, the timestamp precision is 0 -- seconds.
+There is a bug in QuickFIX library version 1.15.1 -- if set to `N`, the timestamp precision is `3`: https://github.com/quickfix/quickfix/issues/615. It was fixed, but the new version of QuickFIX was not released.
+* `TimestampPrecision={integer}` -- sets the fractional part of all outgoing timestamp FIX fields. Allowable values are `0` to `9`.
 ** If `TimestampPrecision` is not defined and `MillisecondsInTimeStamp` is not defined or equals `Y`, the precision is set to `3` for all timestamps.
 ** If `TimestampPrecision` is not defined and `MillisecondsInTimeStamp` equals `N`, the precision is set to `0` for all timestamps.
 ** If `TimestampPrecision` is set, it overrides `MillisecondsInTimeStamp`.
@@ -197,14 +198,14 @@ HeartBtInt=30
 [NOTE]
 .Single SocketAcceptPort value
 ====
-You can see that the port for FIX acceptor is defined in general configuration. It means that all FIX sessions will be establish on that port. You also may want to specify a port per session.
+You can see that the port for the FIX acceptor is defined in the general configuration. It means that all FIX sessions will be established on that port. You also may want to specify a port per session.
 
-This approach is valid, but is not recommended, as number of ports required by the QuantReplay will increase when you define additional FIX sessions.
+This approach is valid, but is not recommended, as the number of ports required by the QuantReplay will increase when you define additional FIX sessions.
 ====
 
 === Defining Order-flow FIX sessions
 
-To define a session the following settings are needed:
+To define a session, the following settings are needed:
 
 * specify `SenderCompID` and `TargetCompID`;
 * set a file path where the QuickFIX engine will keep FIX messages and sequence numbers;
@@ -226,7 +227,7 @@ ResetOnLogon=N
 [WARNING]
 .Resetting/Refreshing on session events
 ====
-Pay attention that a FIX session is configured to refresh it's state in the example. Such configuration is critical for order-flow sessions as it makes QuickFIX to keep track of sequence numbers and missed messages even after logouts/disconnects. You don't want to loose your order or execution report messages!
+Pay attention that a FIX session is configured to refresh its state in the example. Such a configuration is critical for order-flow sessions as it enables QuickFIX to keep track of sequence numbers and missed messages even after logouts/disconnects. You don't want to lose your order or execution report messages!
 
 Always specify:
 
@@ -237,7 +238,7 @@ Always specify:
 
 === Defining MarketData-flow sessions
 
-The market data sessions configuration is similar to the order sessions configuration. The single difference is that for the Market Data session you shall prevent refreshing the sequence numbers from the previous session and disable messages persisting (to prevent storage consumption).
+The market data sessions configuration is similar to the order sessions configuration. The single difference is that for the Market Data session, you shall prevent refreshing the sequence numbers from the previous session and disable message persistence (to prevent storage consumption).
 
 Here is an example of MarketData-flow FIX session setup:
 ----
