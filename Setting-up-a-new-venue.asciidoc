@@ -1,0 +1,64 @@
+This page outlines the steps to set up a new venue and run its simulation.
+
+Let the new venue be "LSE" and the listing be "AAPL".
+
+== Adding venue and listing to the database
+
+. To create a new venue in the database, send a https://quod-financial.github.io/quantreplay/RESTAPI/RESTAPI.html#adminsets-venues[POST request /api/venues]. Define all parameters. Set the `id` to "LSE", and a free REST port in `restPort`.
+. To create a new venue in the database, send a https://quod-financial.github.io/quantreplay/RESTAPI/RESTAPI.html#adminsets-listings-add[POST /api/listings]. The `venueId` must be equal to the venue's `id` created on the previous step. In our case, "LSE".
+.. A listing has to match these criteria to be resolved in order messages sent by a gateway (Order session):
+... Depending on the FIX SecurityIDSource tag (22) value, the FIX SecurityID tag (48) has to match the:
+.... `cusipId` when SecurityIDSource is CUSIP (1),
+.... `sedolId` when SecurityIDSource is SEDOL (2),
+.... `isinId` when SecurityIDSource is ISIN number (4),
+.... `ricId` when SecurityIDSource is RIC code (5),
+.... `exchangeSymbolId` when SecurityIDSource is Exchange Symbol (8),
+.... `bloombergSymbolId` when SecurityIDSource is Bloomberg Symbol (A);
+... FIX Symbol tag (55) has to match the `symbol` value (i.e. "AAPL");
+... FIX SecurityType (167) has to match the `securityType` value;
+... FIX SecurityExchange (207) has to match the `securityExchange` value;
+.. In case SecurityIDSource and SecurityID tags are not sent in the order message, only the FIX Symbol (tag 55) has to match the `symbol` value.
+.. For market data sessions, the FIX Symbol (tag 55) has to match the `symbol` value.
+. If a random order generation is required for a listing, add the price seeds to the database by https://quod-financial.github.io/quantreplay/RESTAPI/RESTAPI.html#adminsets-priceseeds-add[POST /api/priceseeds].
+
+== Configuring the QuantReplay instance
+
+. Make a copy of the existing QuantReplay and QuickFIX configuration files.
+. In the QuantReplay configuration file:
+.. change the value of `<mktsimulator><venue>` to the new venue `id`. I.e. "LSE".
+.. change the value of `<mktsimulator><config>` to the path of new QuickFIX configuration file.
+. In the QuickFIX configuration file, define a session or edit the existing one. The following parameters must be set:
+.. `SocketAcceptPort`
+.. `SenderCompID`
+.. `TargetCompID`
+
+https://github.com/Quod-Financial/quantreplay/wiki/Configuring-QuantReplay[Complete documentation of the configuration files]
+
+== Running the QuantReplay instance
+
+WARNING: One instance processes only one venue. Hence, to simulate several venues, the same number of QuantReplay instances must be started.
+
+* Let the `restPort` of the venue "LSE" be `9052`
+* There are two QuickFIX sessions with different `SocketAcceptPort`, i.e. `9053` and `9054`.
+
+To add a new QuantReplay instance to the Docker Compose, define it as a service like:
+[,yaml]
+----
+  LSE:
+    image: ghcr.io/quod-financial/deploy_marketsim:develop
+    container_name: LSE
+    networks:
+      - market-simulator-net
+    ports:
+      - "9052:9052" # Port to send REST API requests
+      - "9053:9053" # Port to send FIX messages in the first session
+      - "9054:9054" # Port to send FIX messages in the second session
+    volumes:
+      - ./:/market-simulator/quod/data/
+    environment:
+      - INSTANCE_ID=LSE
+      - PREFIX=QUOD
+    depends_on:
+      liquibase:
+        condition: service_completed_successfully
+----
