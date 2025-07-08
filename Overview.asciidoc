@@ -140,7 +140,7 @@ The example of a QuantReplay instance service definition:
     volumes:
       - ./:/market-simulator/quod/data/
     environment:
-      - INSTANCE_ID=SIMULATOR
+      - INSTANCE_ID=XETRA
       - PREFIX=QUOD
     depends_on:
       liquibase:
