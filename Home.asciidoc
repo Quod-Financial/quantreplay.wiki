@@ -1,4 +1,6 @@
-Welcome to QuantReplay, an open-source multi-asset market simulator.
+Welcome to QuantReplay, an open-source multi-asset market simulator. Here you will find documentation to help developers navigate and understand parts of the market simulator codebase.
 
 * https://github.com/Quod-Financial/quantreplay/wiki/Overview[Overview]
 * https://github.com/Quod-Financial/quantreplay/wiki/Configuring-QuantReplay[Configuring QuantReplay]
+
+You can also find end-user documentation here: https://quod-financial.github.io/quantreplay/
