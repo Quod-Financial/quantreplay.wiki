@@ -70,7 +70,7 @@ https://github.com/Quod-Financial/quantreplay/wiki/Overview#quantreplay-instance
 
 And then restart Docker Compose.
 
-To check the status of running simulators, send the REST API request:
+To check the status of running simulators, send the REST API request to the `restPort` of the already running instance:
 [,bash]
 ----
 curl -X GET "http://localhost:9050/api/venuestatus"
