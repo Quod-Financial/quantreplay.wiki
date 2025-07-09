@@ -47,7 +47,7 @@ To add a new QuantReplay instance to the Docker Compose, define it as a service 
 [,yaml]
 ----
   LSE:
-    image: ghcr.io/quod-financial/deploy_marketsim:develop
+    image: ghcr.io/quod-financial/deploy_marketsim:latest
     container_name: LSE
     networks:
       - market-simulator-net
