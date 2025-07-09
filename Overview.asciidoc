@@ -41,7 +41,7 @@ In the following example, the database is accessed from the host using port `154
 [,yaml]
 ----
   database:
-    image: ghcr.io/quod-financial/postgres_marketsim:v13.4-init
+    image: ghcr.io/quod-financial/postgres_marketsim:latest
     container_name: market-simulator-database
     networks:
       - market-simulator-net
@@ -91,7 +91,7 @@ In the example, the environment variables are commented:
 [,yaml]
 ----
   liquibase:
-    image: ghcr.io/quod-financial/liquibase:develop
+    image: ghcr.io/quod-financial/liquibase:latest
     container_name: market-simulator-liquibase
     networks:
       - market-simulator-net
@@ -132,7 +132,7 @@ The example of a QuantReplay instance service definition:
 [,yaml]
 ----
   XETRA:
-    image: ghcr.io/quod-financial/deploy_marketsim:develop
+    image: ghcr.io/quod-financial/deploy_marketsim:latest
     container_name: XETRA
     networks:
       - market-simulator-net
