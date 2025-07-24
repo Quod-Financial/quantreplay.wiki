@@ -99,6 +99,7 @@ In the example, the environment variables are commented:
       database:
         condition: service_healthy
     # environment:
+    #   - SIMULATOR_DATABASE_HOST=market-simulator-database
     #   - SIMULATOR_DATABASE_PORT=5432
     #   - SIMULATOR_DATABASE_DBNAME=simdb
     #   - SIMULATOR_DATABASE_APP_USER=sim
