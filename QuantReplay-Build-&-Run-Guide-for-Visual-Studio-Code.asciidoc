@@ -1,10 +1,22 @@
-The project contains the Development container (`.devcontainer` folder) and Visual Studio Code configuration files (`.vscode` folder) to make the development and running of the project easier.
+:experimental:
 
-https://ccache.dev/[Ccache] is used to decrease the compilation time.
+This page details how to open, build, and run the project.
 
-Visual Studio Code Documentation: https://code.visualstudio.com/docs/devcontainers/containers[Developing inside a Container].
+The project includes the Development container (`.devcontainer` folder) and Visual Studio Code configuration files (`.vscode` folder) to facilitate easy development and execution.
 
-The page outlines the steps to open, build, and run the project.
+[NOTE]
+====
+Before following the instructions, review the requirements and installation steps for Visual Studio Code at https://code.visualstudio.com/docs/devcontainers/containers#_getting-started.
+
+Ensure the https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers[Dev Containers extension] is installed.
+====
+
+The instructions are tailored for Linux and macOS. If the project creates files with different permissions or ownership on macOS, follow the guidance in <<macos_setting_uid_gid>>.
+
+https://ccache.dev/[Ccache] is utilised to reduce compilation times.
+
+For further information, refer to the Visual Studio Code Documentation: https://code.visualstudio.com/docs/devcontainers/containers[Developing inside a Container].
+
 
 == Compilation and running
 
@@ -27,21 +39,55 @@ mkdir -p devenv/conan
 cp -r template/cfg devenv
 ```
 . Open the repository folder in Visual Studio Code.
-. A notification appeared in the bottom-right corner. Click on "Reopen in Container" or open Command Palette (`F1`) and select "Dev Containers: Open Folder in Container"
-[[/images/vscode_devcontainer/01_notification.png|Notification "Reopen in Container"]]
+. A notification appeared in the bottom-right corner. Click on "Reopen in Container" or open Command Palette (btn:[F1]) and select "Dev Containers: Open Folder in Container".
+
++
+++++
+<p align="center">
+  <img src="images/vscode_devcontainer/01_notification.png"
+      alt='Notification "Reopen in Container"'
+      width="60%">
+</p>
+++++
+
 . Open CMake at the Activity Bar.
 . In the "Configure" setting, choose the `ci-gitlab-release-with-debug-info-config` configure preset. Wait until CMake finishes building the dependent packages.
 . In the "Build" setting, choose `ci-gitlab-release-with-debug-info` build preset and leave the build target as `[Targets In Present]`.
 . In the "Debug" and "Launch" settings, choose target `marketsimulator`.
-[[/images/vscode_devcontainer/02_cmake_configuration.png|CMake Configuration]
+
++
+++++
+<p align="center">
+  <img src="images/vscode_devcontainer/02_cmake_configuration.png"
+      alt="CMake Configuration"
+      width="40%">
+</p>
+++++
+
 . At the bottom of the windows, click on the Build button.
-[[/images/vscode_devcontainer/03_build_button.png|Build]
-. To run QuantReplay, open the "Run and Debug" view. Click on the "Start Debugging" button.
-[[/images/vscode_devcontainer/04_start_debugging.png|Build]
+
++
+++++
+<p align="center">
+  <img src="images/vscode_devcontainer/03_build_button.png"
+       alt="Build">
+</p>
+++++
+
+. To run QuantReplay, open the "Run and Debug" view. Click on the "Start Debugging" (btn:[F5]) button.
+
++
+++++
+<p align="center">
+  <img src="images/vscode_devcontainer/04_start_debugging.png"
+      alt="Start Debugging"
+      width="40%">
+</p>
+++++
 
 == Running unit-tests
 
-. Open Command Palette (`F1`).
+. Open Command Palette (btn:[F1]).
 . Select "Tasks: Run Test Task".
 . After the compilation is finished, all unit tests will be run.
 
@@ -113,6 +159,7 @@ Instead of using CMake presets listed in `CMakePresets.json`, custom ones may be
 }
 ```
 
+[[macos_setting_uid_gid]]
 == macOS setting a UID and GID
 
 . Use the following commands to get the current user's UID:
