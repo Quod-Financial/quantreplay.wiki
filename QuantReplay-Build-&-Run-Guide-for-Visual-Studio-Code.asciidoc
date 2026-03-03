@@ -1,0 +1,143 @@
+The project contains the Development container (`.devcontainer` folder) and Visual Studio Code configuration files (`.vscode` folder) to make the development and running of the project easier.
+
+https://ccache.dev/[Ccache] is used to decrease the compilation time.
+
+Visual Studio Code Documentation: https://code.visualstudio.com/docs/devcontainers/containers[Developing inside a Container].
+
+The page outlines the steps to open, build, and run the project.
+
+== Compilation and running
+
+. Clone the repository:
+```bash
+git clone https://github.com/Quod-Financial/quantreplay.git
+```
+. It is recommended to check out the `develop` branch, as it contains the latest commits.
+```bash
+cd quantreplay
+git checkout develop
+```
+. Create a `devenv` directory and its subdirectory `conan`. +
+`devenv` will contain configuration files, logs, Conan cache, ccache files, and QuickFIX persistence files.
+```bash
+mkdir -p devenv/conan
+```
+. Copy the `cfg` directory from the repository `template` folder into the `devenv`:
+```bash
+cp -r template/cfg devenv
+```
+. Open the repository folder in Visual Studio Code.
+. A notification appeared in the bottom-right corner. Click on "Reopen in Container" or open Command Palette (`F1`) and select "Dev Containers: Open Folder in Container"
+[[/images/vscode_devcontainer/01_notification.png|Notification "Reopen in Container"]]
+. Open CMake at the Activity Bar.
+. In the "Configure" setting, choose the `ci-gitlab-release-with-debug-info-config` configure preset. Wait until CMake finishes building the dependent packages.
+. In the "Build" setting, choose `ci-gitlab-release-with-debug-info` build preset and leave the build target as `[Targets In Present]`.
+. In the "Debug" and "Launch" settings, choose target `marketsimulator`.
+[[/images/vscode_devcontainer/02_cmake_configuration.png|CMake Configuration]
+. At the bottom of the windows, click on the Build button.
+[[/images/vscode_devcontainer/03_build_button.png|Build]
+. To run QuantReplay, open the "Run and Debug" view. Click on the "Start Debugging" button.
+[[/images/vscode_devcontainer/04_start_debugging.png|Build]
+
+== Running unit-tests
+
+. Open Command Palette (`F1`).
+. Select "Tasks: Run Test Task".
+. After the compilation is finished, all unit tests will be run.
+
+== CMakeUserPresets.json sample
+
+Instead of using CMake presets listed in `CMakePresets.json`, custom ones may be defined in the file `CMakeUserPresets.json`:
+```json
+{
+  "version": 3,
+  "cmakeMinimumRequired": {
+    "major": 3,
+    "minor": 20,
+    "patch": 0
+  },
+  "configurePresets": [
+    {
+      "name": "dev-local-cxx20-debug",
+      "generator": "Unix Makefiles",
+      "binaryDir": "${sourceDir}/cmake-build-local-debug",
+      "inherits": ["ci-enable-ccache"],
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug"
+      }
+    },
+    {
+      "name": "dev-local-cxx20-release",
+      "generator": "Unix Makefiles",
+      "binaryDir": "${sourceDir}/cmake-build-local-release",
+      "inherits": ["ci-enable-ccache"],
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "local-cxx20-debug",
+      "configurePreset": "dev-local-cxx20-debug",
+      "jobs": 16
+    },
+    {
+      "name": "local-cxx20-release",
+      "configurePreset": "dev-local-cxx20-release",
+      "jobs": 16
+    }
+  ],
+  "testPresets": [
+    {
+      "name": "local-cxx20-debug-test",
+      "description": "Test preset for local debug build",
+      "configurePreset": "dev-local-cxx20-debug",
+      "execution": {
+        "noTestsAction": "ignore",
+        "timeout": 120,
+        "stopOnFailure": false
+      }
+    },
+    {
+      "name": "local-cxx20-release-test",
+      "description": "Test preset for local release build",
+      "configurePreset": "dev-local-cxx20-release",
+      "execution": {
+        "noTestsAction": "ignore",
+        "timeout": 120,
+        "stopOnFailure": false
+       }
+    }
+  ]
+}
+```
+
+== macOS setting a UID and GID
+
+. Use the following commands to get the current user's UID:
+```bash
+id -u
+```
+and GID:
+```bash
+id -g
+```
+. Let the UID be 501, and the GID be 20. They must be set in `.devcontainer/Rocky8.Dockerfile`. +
+This GID already exists in Rocky Linux. If the GID is another number and does not exist in Rocky, the new group must be created with the `groupadd` command. +
+Change the Dockerfile in the following way:
+```Dockerfile
+...
+ENV LD_LIBRARY_PATH="/opt/rh/gcc-toolset-12/root/usr/lib64:/opt/rh/gcc-toolset-12/root/usr/lib:${LD_LIBRARY_PATH}"
+
+ARG UID=501
+ARG USERNAME=quantreplay-user
+
+# Uncomment the `groupadd` command if the host's GID is not 20.
+# Set it instead of 20 in `useradd`
+# RUN groupadd -g 20 $USERNAME
+
+# If the UID is not 1000, change it
+RUN useradd -M -u $UID -g 20 $USERNAME
+...
+```
