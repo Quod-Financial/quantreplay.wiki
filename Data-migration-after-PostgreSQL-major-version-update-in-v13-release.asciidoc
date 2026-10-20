@@ -1,0 +1,92 @@
+The PostgreSQL database major version has changed from 13.4 to 16.15.
+
+If the database container fails to start with the following error:
+
+....
+FATAL:  database files are incompatible with server
+DETAIL:  The data directory was initialised by PostgreSQL version 13, which is not compatible with this version 16.15 (Debian 16.15-1.pgdg13+2).
+....
+
+follow these steps to migrate the database data to the newer PostgreSQL version:
+
+. Stop Docker Compose:
++
+[source,bash]
+----
+docker compose down -v
+----
+
+. In `docker-compose.yml`, set the database image to v12:
++
+----
+ghcr.io/quod-financial/postgres_marketsim:v12
+----
+
+. Start Docker Compose:
++
+[source,bash]
+----
+docker compose up -d
+----
+
+. Dump the existing database:
++
+[source,bash]
+----
+docker compose exec -T database pg_dump -U postgres -d simdb -Fc > simdb-pg13.dump
+----
+
+. Stop Docker Compose:
++
+[source,bash]
+----
+docker compose down -v
+----
+
+. Rename `database_files` to `database_files.pg13`:
++
+[source,bash]
+----
+mv database_files database_files.pg13
+----
+
+. Create a new `database_files` directory:
++
+[source,bash]
+----
+mkdir database_files
+----
+
+. In `docker-compose.yml`, set the database image to `latest`:
++
+----
+ghcr.io/quod-financial/postgres_marketsim:latest
+----
+
+. Start only the database, so that Liquibase does not run:
++
+[source,bash]
+----
+docker compose up -d database
+----
+
+. Restore the dump into the new database:
++
+[source,bash]
+----
+docker compose exec -T database pg_restore -U postgres -d simdb --clean --if-exists < simdb-pg13.dump
+----
+
+. Stop Docker Compose:
++
+[source,bash]
+----
+docker compose down -v
+----
+
+. Start Docker Compose:
++
+[source,bash]
+----
+docker compose up -d --pull always
+----
