@@ -22,11 +22,11 @@ docker compose down -v
 ghcr.io/quod-financial/postgres_marketsim:v12
 ----
 
-. Start Docker Compose:
+. Start only the database, so that Liquibase does not run:
 +
 [source,bash]
 ----
-docker compose up -d
+docker compose up -d database
 ----
 
 . Dump the existing database:
@@ -57,10 +57,10 @@ mv database_files database_files.pg13
 mkdir database_files
 ----
 
-. In `docker-compose.yml`, set the database image to `latest`:
+. In `docker-compose.yml`, set the database image to `latest` and pull its image:
 +
 ----
-ghcr.io/quod-financial/postgres_marketsim:latest
+docker pull ghcr.io/quod-financial/postgres_marketsim:latest
 ----
 
 . Start only the database, so that Liquibase does not run:
